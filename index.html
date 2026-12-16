@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Forge — Pixel Art Studio</title>
+<style>
+:root{--bg:#101018;--panel:#191923;--panel2:#222230;--line:#343446;--text:#f0eff7;--muted:#9998ad;--accent:#9873df;--accent2:#7651bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,select,input{font:inherit}button,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.35;cursor:default}.active{background:var(--accent2)!important;border-color:#b59aee!important;color:white}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#15151e;position:sticky;top:0;z-index:2}
+.brand{font-weight:850;letter-spacing:1.5px;font-size:18px}.brand b{color:#b99aef}.sub{color:var(--muted);font-size:11px;letter-spacing:1px}
+main{max-width:1280px;margin:auto;padding:18px;display:grid;grid-template-columns:235px minmax(300px,1fr) 250px;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}.heading{font-size:12px;font-weight:750;letter-spacing:1px;color:#c9c4d9;margin-bottom:11px}.muted{color:var(--muted);font-size:12px}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tool{display:flex;align-items:center;gap:8px;text-align:left}.tool i{font-style:normal;font-size:18px;width:22px;text-align:center}
+.colorrow{display:flex;align-items:center;gap:9px}.colorrow input{width:42px;height:37px;background:none;border:1px solid var(--line);border-radius:7px;padding:2px}.palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.swatch{width:25px;height:25px;padding:0;border-radius:6px}.swatch.selected{outline:2px solid white;outline-offset:2px}
+.center{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.actions{display:flex;gap:6px;flex-wrap:wrap}.canvasbox{background:#292934;border:1px solid #454555;border-radius:12px;min-height:460px;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+#art{width:min(100%,570px);height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:none;background-color:#eee}
+select{padding:8px}.switch{display:flex;align-items:center;justify-content:space-between;gap:10px}.switch input{accent-color:var(--accent);width:17px;height:17px}
+.frames{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 9px}.frame{min-width:68px;text-align:center;padding:5px!important}.frame canvas{display:block;width:54px;height:54px;image-rendering:pixelated;background:#eee;margin:auto auto 4px}.frame small{color:var(--muted)}.frame.active{border:2px solid #b99aef}
+.preview{background:#292934;border-radius:8px;display:flex;justify-content:center;padding:8px}.preview canvas{width:100%;height:170px;object-fit:contain;image-rendering:pixelated}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:initial}.full{width:100%}input[type=range]{width:100%;accent-color:var(--accent)}.export{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:0 0 20px;letter-spacing:1px}
+@media(max-width:900px){main{grid-template-columns:190px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .panel{margin:0}.canvasbox{min-height:360px}}
+@media(max-width:600px){header{padding:0 13px}main{display:flex;flex-direction:column;padding:10px}.left{order:2}.center{order:1}.right{order:3;display:flex;flex-direction:column}.canvasbox{min-height:280px;padding:8px}.panel{padding:11px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">PIXEL <b>FORGE</b> ✦</div><div class="sub">PIXEL ART & SPRITE EDITOR</div></div><div class="sub">OFFLINE STUDIO · 01</div></header>
+<main>
+<aside class="left">
+ <section class="panel"><div class="heading">HERRAMIENTAS</div><div class="tools" id="tools">
+  <button class="tool active" data-tool="pencil"><i>✎</i>Lápiz</button><button class="tool" data-tool="eraser"><i>◩</i>Borrador</button>
+  <button class="tool" data-tool="fill"><i>▨</i>Relleno</button><button class="tool" data-tool="picker"><i>⌖</i>Gotero</button>
+  <button class="tool" data-tool="line"><i>／</i>Línea</button><button class="tool" data-tool="rect"><i>□</i>Rectángulo</button>
+ </div></section>
+ <section class="panel"><div class="heading">COLOR ACTUAL</div><div class="colorrow"><input type="color" id="color" value="#8b5cf6"><strong id="hex">#8B5CF6</strong></div><div class="palette" id="palette"></div><div class="row" style="margin-top:12px"><button id="addColor" class="full">＋ Guardar color</button></div></section>
+ <section class="panel"><div class="heading">LIENZO</div><div class="muted" style="margin-bottom:7px">Resolución</div><select id="dimension" class="full"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option><option value="96">96 × 96</option></select><div class="switch" style="margin-top:13px"><span>Mostrar cuadrícula</span><input id="grid" type="checkbox" checked></div><div class="switch" style="margin-top:10px"><span>Fondo transparente</span><input id="transparent" type="checkbox"></div></section>
+</aside>
+<section class="center">
+ <div class="topbar"><div class="row"><span class="muted" id="sizeLabel">32 × 32 px</span><span class="muted">·</span><span class="muted" id="toolLabel">Lápiz</span></div><div class="actions"><button id="undo" title="Deshacer">↶</button><button id="redo" title="Rehacer">↷</button><button id="clear">Limpiar</button></div></div>
+ <div class="canvasbox"><canvas id="art" width="640" height="640"></canvas></div>
+ <div class="muted" style="margin:9px 2px">Consejo: dibujá con el mouse o el dedo. En móvil, ampliá la pantalla para trabajar con más precisión.</div>
+ <section class="panel"><div class="heading">FOTOGRAMAS / ANIMACIÓN</div><div class="frames" id="frames"></div><div class="row"><button id="newFrame">＋ Nuevo</button><button id="duplicate">▣ Duplicar</button><button id="deleteFrame">Eliminar</button></div><div class="row" style="margin-top:12px"><button id="play">▶ Reproducir</button><div style="flex:1"><div class="muted">Velocidad: <b id="fpsLabel">6 FPS</b></div><input id="fps" type="range" min="1" max="18" value="6"></div></div><div class="preview" style="margin-top:12px"><canvas id="preview" width="320" height="180"></canvas></div><div class="muted" style="text-align:center;margin-top:5px">Vista previa del fotograma actual</div></section>
+</section>
+<aside class="right">
+ <section class="panel"><div class="heading">EXPORTAR</div><div class="export"><button id="exportPng">↓ PNG actual</button><button id="exportSheet">↓ Spritesheet</button></div><p class="muted">El PNG guarda el fotograma actual. El spritesheet coloca todos los fotogramas en una fila horizontal.</p></section>
+ <section class="panel"><div class="heading">PROYECTO</div><button id="saveProject" class="full">Guardar proyecto (.json)</button><button id="loadProject" class="full" style="margin-top:7px">Abrir proyecto (.json)</button><input type="file" id="projectFile" accept=".json,application/json" hidden><p class="muted">Guardá tu trabajo para continuar editándolo más adelante.</p></section>
+ <section class="panel"><div class="heading">ATAJOS</div><div class="muted">P · Lápiz<br>E · Borrador<br>G · Relleno<br>I · Gotero<br>Ctrl/Cmd + Z · Deshacer<br>Ctrl/Cmd + Shift + Z · Rehacer</div></section>
+</aside>
+</main>
+<footer>PIXEL FORGE · CREÁ PERSONAJES, OBJETOS Y ANIMACIONES PARA TUS JUEGOS</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d'),preview=$('preview'),pctx=preview.getContext('2d');
+let n=32,frames=[Array(n*n).fill(null)],fi=0,tool='pencil',color='#8b5cf6',grid=true,transparent=false,drawing=false,start=null,last=-1,history=[],future=[],playing=false,playTimer=null;
+let colors=['#15151d','#ffffff','#d9d9d9','#808080','#363636','#ef4444','#f97316','#facc15','#84cc16','#22c55e','#14b8a6','#06b6d4','#3b82f6','#6366f1','#8b5cf6','#d946ef','#ec4899','#a66b42'];
+const cur=()=>frames[fi];
+const clone=a=>a.slice();
+function remember(){history.push(clone(cur()));if(history.length>60)history.shift();future=[];buttons()}
+function buttons(){$('undo').disabled=!history.length;$('redo').disabled=!future.length;$('deleteFrame').disabled=frames.length===1}
+function render(){let s=640/n;ctx.clearRect(0,0,640,640);ctx.fillStyle=transparent?'#ffffff':'#e9e7e4';ctx.fillRect(0,0,640,640);for(let i=0;i<n*n;i++)if(cur()[i]){ctx.fillStyle=cur()[i];ctx.fillRect(i%n*s,Math.floor(i/n)*s,s+.1,s+.1)}if(grid){ctx.beginPath();ctx.strokeStyle='rgba(50,50,65,.27)';ctx.lineWidth=.6;for(let i=0;i<=n;i++){ctx.moveTo(i*s,0);ctx.lineTo(i*s,640);ctx.moveTo(0,i*s);ctx.lineTo(640,i*s)}ctx.stroke()}$('sizeLabel').textContent=n+' × '+n+' px';$('toolLabel').textContent=({pencil:'Lápiz',eraser:'Borrador',fill:'Relleno',picker:'Gotero',line:'Línea',rect:'Rectángulo'})[tool];buttons();renderFrames();renderPreview()}
+function drawArray(c,a){let t=c.getContext('2d'),s=c.width/n;t.clearRect(0,0,c.width,c.height);t.fillStyle='#e9e7e4';t.fillRect(0,0,c.width,c.height);a.forEach((v,i)=>{if(v){t.fillStyle=v;t.fillRect(i%n*s,Math.floor(i/n)*s,s+.1,s+.1)}})}
+function renderFrames(){$('frames').innerHTML='';frames.forEach((a,i)=>{let b=document.createElement('button');b.className='frame'+(i===fi?' active':'');let c=document.createElement('canvas');c.width=c.height=96;drawArray(c,a);let sm=document.createElement('small');sm.textContent='Frame '+(i+1);b.append(c,sm);b.onclick=()=>{fi=i;render()};$('frames').append(b)})}
+function renderPreview(){pctx.clearRect(0,0,320,180);pctx.fillStyle='#292934';pctx.fillRect(0,0,320,180);let s=Math.min(150/n,150/n),offx=(320-n*s)/2,offy=(180-n*s)/2;cur().forEach((v,i)=>{if(v){pctx.fillStyle=v;pctx.fillRect(offx+i%n*s,offy+Math.floor(i/n)*s,s+.1,s+.1)}})}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));render()}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function setColor(c){color=c;$('color').value=c;$('hex').textContent=c.toUpperCase();renderPalette()}
+$('color').oninput=e=>setColor(e.target.value);
+function renderPalette(){$('palette').innerHTML='';colors.forEach(c=>{let b=document.createElement('button');b.className='swatch'+(c.toLowerCase()===color.toLowerCase()?' selected':'');b.style.background=c;b.title=c;b.onclick=()=>setColor(c);$('palette').append(b)})}
+$('addColor').onclick=()=>{if(!colors.includes(color)){colors.push(color);renderPalette()}};
+function pos(e){let r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n))),y:Math.max(0,Math.min(n-1,Math.floor((e.clientY-r.top)/r.height*n)))}}
+function put(x,y,c){if(x>=0&&y>=0&&x<n&&y<n)cur()[y*n+x]=c}
+function line(x0,y0,x1,y1,c){let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;while(true){put(x0,y0,c);if(x0===x1&&y0===y1)break;let e=2*err;if(e>=dy){err+=dy;x0+=sx}if(e<=dx){err+=dx;y0+=sy}}}
+function flood(x,y){let a=cur(),old=a[y*n+x];if(old===color)return;let st=[y*n+x];while(st.length){let k=st.pop();if(k<0||k>=n*n||a[k]!==old)continue;let xx=k%n,yy=Math.floor(k/n);a[k]=color;if(xx)st.push(k-1);if(xx<n-1)st.push(k+1);if(yy)st.push(k-n);if(yy<n-1)st.push(k+n)}}
+function paint(e){let p=pos(e),k=p.y*n+p.x;if(tool==='picker'){if(cur()[k])setColor(cur()[k]);setTool('pencil');return}if(tool==='fill'){flood(p.x,p.y);render();return}if(tool==='line'||tool==='rect'){render();let a=cur().slice();if(tool==='line')line(start.x,start.y,p.x,p.y,color);else{let x0=Math.min(start.x,p.x),x1=Math.max(start.x,p.x),y0=Math.min(start.y,p.y),y1=Math.max(start.y,p.y);for(let x=x0;x<=x1;x++){put(x,y0,color);put(x,y1,color)}for(let y=y0;y<=y1;y++){put(x0,y,color);put(x1,y,color)}}return}if(k===last)return;last=k;cur()[k]=tool==='eraser'?null:color;render()}
+canvas.addEventListener('pointerdown',e=>{if(playing)return;e.preventDefault();remember();drawing=true;start=pos(e);last=-1;canvas.setPointerCapture(e.pointerId);if(tool==='pencil'||tool==='eraser'||tool==='fill'||tool==='picker')paint(e)});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;if(tool==='pencil'||tool==='eraser')paint(e);else if(tool==='line'||tool==='rect'){cur().splice(0,n*n,...history[history.length-1]);let p=pos(e);if(tool==='line')line(start.x,start.y,p.x,p.y,color);else{let x0=Math.min(start.x,p.x),x1=Math.max(start.x,p.x),y0=Math.min(start.y,p.y),y1=Math.max(start.y,p.y);for(let x=x0;x<=x1;x++){put(x,y0,color);put(x,y1,color)}for(let y=y0;y<=y1;y++){put(x0,y,color);put(x1,y,color)}}render()}}});
+canvas.addEventListener('pointerup',()=>{drawing=false;last=-1;render()});canvas.addEventListener('pointercancel',()=>{drawing=false;last=-1;render()});
+$('undo').onclick=()=>{if(!history.length)return;future.push(clone(cur()));frames[fi]=history.pop();render()};
+$('redo').onclick=()=>{if(!future.length)return;history.push(clone(cur()));frames[fi]=future.pop();render()};
+$('clear').onclick=()=>{remember();frames[fi]=Array(n*n).fill(null);render()};
+$('dimension').onchange=e=>{let nn=+e.target.value;stop();frames=frames.map(old=>{let a=Array(nn*nn).fill(null);for(let y=0;y<Math.min(n,nn);y++)for(let x=0;x<Math.min(n,nn);x++)a[y*nn+x]=old[y*n+x];return a});n=nn;history=[];future=[];render()};
+$('grid').onchange=e=>{grid=e.target.checked;render()};$('transparent').onchange=e=>{transparent=e.target.checked;render()};
+$('newFrame').onclick=()=>{frames.splice(fi+1,0,Array(n*n).fill(null));fi++;history=[];future=[];render()};
+$('duplicate').onclick=()=>{frames.splice(fi+1,0,clone(cur()));fi++;history=[];future=[];render()};
+$('deleteFrame').onclick=()=>{if(frames.length===1)return;frames.splice(fi,1);fi=Math.min(fi,frames.length-1);history=[];future=[];render()};
+function stop(){playing=false;clearInterval(playTimer);$('play').textContent='▶ Reproducir'}
+$('play').onclick=()=>{if(playing){stop();return}if(frames.length<2)return;playing=true;$('play').textContent='Ⅱ Pausar';playTimer=setInterval(()=>{fi=(fi+1)%frames.length;render()},1000/(+$('fps').value))};
+$('fps').oninput=()=>{$('fpsLabel').textContent=$('fps').value+' FPS';if(playing){stop();$('play').click()}};
+function download(c,name){let a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');a.click()}
+$('exportPng').onclick=()=>{let c=document.createElement('canvas');c.width=c.height=n;let t=c.getContext('2d');cur().forEach((v,i)=>{if(v){t.fillStyle=v;t.fillRect(i%n,Math.floor(i/n),1,1)}});download(c,'pixel-art.png')};
+$('exportSheet').onclick=()=>{let c=document.createElement('canvas');c.width=n*frames.length;c.height=n;let t=c.getContext('2d');frames.forEach((a,j)=>a.forEach((v,i)=>{if(v){t.fillStyle=v;t.fillRect(j*n+i%n,Math.floor(i/n),1,1)}}));download(c,'spritesheet.png')};
+$('saveProject').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,size:n,frames,colors},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pixel-forge-project.json';a.click();URL.revokeObjectURL(url)};
+$('loadProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(![16,32,48,64,96].includes(d.size)||!Array.isArray(d.frames)||!d.frames.length||d.frames.some(a=>!Array.isArray(a)||a.length!==d.size*d.size))throw Error();n=d.size;frames=d.frames;fi=0;colors=Array.isArray(d.colors)?d.colors:colors;$('dimension').value=n;renderPalette();history=[];future=[];render()}catch{alert('No se pudo abrir el proyecto. El archivo no tiene un formato válido.')}e.target.value=''};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;let k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click();return}let map={p:'pencil',e:'eraser',g:'fill',i:'picker'};if(map[k])setTool(map[k])});
+renderPalette();render();$('undo').disabled=true;$('redo').disabled=true;
+})();
+</script>
+</body>
+</html>
